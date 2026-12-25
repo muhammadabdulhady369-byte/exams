@@ -644,10 +644,13 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
     html += '<h2 style="margin:18px 0 8px">' + (keyed ? 'المكتوب والإجابة النموذجية' : 'إجاباتك المكتوبة') + '</h2>' + rows;
 
     var txt = subjectLine(m, r) + '\n' + paperText(m, r, 400);
-    html += '<div class="sendline">الورقة مش بتوصل للمستر غير لما تضغط واحد من الزرارين دول. مفيش إرسال تلقائي.</div>' +
-      '<div style="margin:0 0 4px"><a class="btn wide" id="gmailBtn" rel="noopener" href="' + gmailHref(m, r) + '">ابعت ورقتك على الإيميل</a></div>' +
-      '<div style="margin:8px 0 4px"><a class="btn wide" id="waBtn" rel="noopener" href="' + waHref(m, r) + '">ابعت ورقتك على واتساب</a></div>' +
-      '<div class="hint" style="text-align:center;margin-top:8px">' +
+    html += '<div class="sendline">الورقة مش بتوصل للمستر غير لما تضغط زر الإرسال. مفيش إرسال تلقائي.</div>' +
+      '<div style="margin:0 0 2px"><a class="btn wide" id="gmailBtn" rel="noopener" style="padding:16px 14px;font-size:17px;line-height:1.35" href="' + gmailHref(m, r) + '">' +
+      'ابعت ورقتك على الإيميل<div style="font-size:11.5px;font-weight:600;opacity:.9;margin-top:3px">دي الطريقة اللي الورقة بتوصل بيها للتصحيح</div></a></div>' +
+      '<div style="margin:12px 0 2px"><a class="btn ghost wide" id="waBtn" rel="noopener" style="padding:9px 12px;font-size:13.5px" href="' + waHref(m, r) + '">' +
+      'أو ابعت على واتساب</a></div>' +
+      '<div class="hint" style="text-align:center;margin:2px 0 6px;font-size:11.5px;line-height:1.5">الورق اللي بيتبعت على واتساب بيوصل على تليفون المستر، ولازم يحوّله بنفسه للتصحيح.</div>' +
+      '<div class="hint" style="text-align:center;margin-top:4px">' +
       '<a id="mailBtn" href="' + mailHref(m, r) + '" style="color:#0f6b52;font-weight:700">أو ببرنامج الإيميل على الموبايل</a>' +
       ' &nbsp;·&nbsp; <a href="#" id="copyBtn" style="color:#0f6b52;font-weight:700">نسخ الورقة</a></div>' +
       '<div class="hint" id="copyNote"></div>';
