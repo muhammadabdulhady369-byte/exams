@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبارات إنجليزي — الصف الأول الإعدادي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16232a; --muted:#6a7a80; --line:#e2e8e8; --bg:#f4f7f6; --card:#ffffff;
+  --accent:#0f6b5c; --accent-dark:#0b5347; --accent-soft:#e6f2ef;
+  --ok:#1f7a4d; --ok-soft:#e7f5ec; --bad:#b93b2f; --bad-soft:#fdecea;
+  --gold:#a8823c; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
+}
+.en{font-family:"Segoe UI",Arial,Helvetica,sans-serif; direction:ltr; text-align:left; line-height:1.65}
+.wrap{max-width:800px;margin:0 auto;padding:0 14px 96px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,247,246,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:800px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:15px;letter-spacing:.2px;color:var(--accent-dark)}
+.brand span{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+.pill{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill.dark{background:var(--accent);color:#fff}
+.screen{display:none;padding-top:18px}
+.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px}
+h1{font-size:22px;line-height:1.45;margin:6px 0 4px}
+h2{font-size:17px;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+label.field{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--accent-dark)}
+input[type=text],textarea,select{
+  width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;
+  font-size:16px;font-family:inherit;background:#fff;color:var(--ink);outline:none;
+}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:70px;resize:vertical;line-height:1.55}
+.en input[type=text],.en textarea{font-family:"Segoe UI",Arial,sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:active{background:var(--accent-dark)}
+.btn.wide{width:100%}
+.btn.ghost{background:#fff;color:var(--accent-dark);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+.err{color:var(--bad);font-size:13.5px;margin-top:8px;min-height:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.model{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 12px;text-align:right;cursor:pointer;font-family:inherit;position:relative;transition:.15s}
+.model:hover{border-color:var(--accent)}
+.model .num{font-size:19px;font-weight:800;color:var(--accent);display:block;letter-spacing:.5px}
+.model .nm{font-size:13.5px;font-weight:600;color:var(--ink);display:block;margin-top:2px}
+.model .st{font-size:11.5px;color:var(--muted);display:block;margin-top:6px}
+.model.done{border-color:#bfe0cf;background:#fbfefc}
+.model.done .st{color:var(--ok);font-weight:700}
+.model.locked{background:#f7f9f9;cursor:default;opacity:.72}
+.model.locked .num{color:#b3c0c2}
+.lock{position:absolute;top:12px;left:12px;font-size:15px;opacity:.55}
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.sec-head h3{margin:0;font-size:15px;color:var(--accent-dark)}
+.sec-head .m{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--accent-dark);background:#fff;border-radius:999px;padding:2px 9px}
+.sec-body{padding:12px 14px}
+.q{padding:10px 0;border-bottom:1px dashed var(--line)}
+.q:last-child{border-bottom:0}
+.q-head{display:flex;gap:9px;align-items:flex-start}
+.qn{flex:0 0 24px;height:24px;border-radius:8px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.q-txt{flex:1;font-size:15px}
+.opts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-size:14.5px;background:#fff}
+.opt:hover{border-color:#bfd8d3}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt .lt{flex:0 0 20px;height:20px;border-radius:6px;background:#eef3f2;color:var(--accent-dark);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.opt.sel .lt{background:var(--accent);color:#fff}
+.box{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;padding:10px;border:1.5px dashed #c9dcd8;border-radius:12px;background:#f8fcfb}
+.box span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.passage{background:#fbfdfd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.passage u{text-decoration-color:var(--accent);text-underline-offset:3px;font-weight:600}
+.blank{width:130px;border:0;border-bottom:2px solid var(--accent);background:#fff;font-size:15px;padding:2px 4px;margin:0 3px;font-family:"Segoe UI",Arial,sans-serif;direction:ltr;text-align:center;outline:none;border-radius:0}
+.blank:focus{background:var(--accent-soft)}
+.dlg{background:#fbfdfd;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dlg .line{padding:4px 0;font-size:15px}
+.dlg .spk{font-weight:700;color:var(--accent-dark);margin-inline-end:6px}
+.chap{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.bar{position:fixed;inset-inline:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px;z-index:30}
+.bar .inner{max-width:800px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .cnt{font-size:13px;color:var(--muted);white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(12,28,26,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
+.modal.on{display:flex}
+.modal .box2{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%}
+.score{text-align:center;padding:10px 0 4px}
+.score .big{font-size:40px;font-weight:800;color:var(--accent);line-height:1.1}
+.score .big small{font-size:18px;color:var(--muted);font-weight:600}
+.score .cap{font-size:13px;color:var(--muted);margin-top:4px}
+.notice{background:#fff9ea;border:1px solid #f0e0b8;border-radius:11px;padding:11px 12px;font-size:13.5px;margin:12px 0}
+.item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:9px;font-size:14px}
+.item.ok{border-color:#bfe0cf;background:#fbfefc}
+.item.no{border-color:#f0c9c3;background:#fffbfa}
+.it-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.it-m,.it-a{font-size:13.5px;margin-top:3px}
+.warn{background:#fdf3f1;border:1px solid #f0cdc6;border-radius:11px;padding:11px 12px;font-size:13.5px;color:#8c2f24}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="inner">
+  <div class="brand">The Infinity Series<span>إعداد أ. محمد عبد الهادي</span></div>
+  <div class="spacer"></div>
+  <div class="pill">أولى إعدادي · ترم أول</div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- ============ NAME ============ -->
+  <section id="s-name" class="screen">
+    <div class="card">
+      <h1>امتحانات إنجليزي تفاعلية</h1>
+      <p class="lead">الصف الأول الإعدادي · الترم الأول · ١٠ نماذج على مواصفات الورقة الامتحانية.<br>
+      اكتب اسمك الثلاثي ومجموعتك زي ما بتكتبهم في الورقة.</p>
+      <label class="field" for="nameInput">الاسم الثلاثي</label>
+      <input id="nameInput" type="text" autocomplete="off" placeholder="مثال: أحمد محمد علي السيد">
+      <div style="height:12px"></div>
+      <label class="field" for="classInput">المجموعة</label>
+      <input id="classInput" type="text" autocomplete="off" placeholder="مثال: السبت 12:00">
+      <div class="err" id="nameErr"></div>
+      <button class="btn wide" id="nameBtn">ابدأ</button>
+      <div class="warn" style="margin-top:14px">⚠️ الورقة مش بتتحفظ لوحدها. مفيش حفظ تلقائي: لو قفلت الصفحة قبل ما تضغط «إرسال» الإجابات بتضيع.</div>
+      <p class="hint">كل نموذج ٢٣ درجة · النماذج بتفتح بالترتيب، نموذج ورا نموذج.</p>
+    </div>
+  </section>
+
+  <!-- ============ MODELS ============ -->
+  <section id="s-models" class="screen">
+    <div class="card">
+      <h2 id="greet">أهلًا</h2>
+      <p class="lead" id="greetSub">مجموعة</p>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div class="pill dark" id="modelsCount">خلصت ٠ من ١٠</div>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="changeName" style="padding:7px 12px;font-size:13px">تغيير الاسم</button>
+      </div>
+      <div class="grid" id="modelsGrid"></div>
+      <p class="hint" id="lockNote"></p>
+    </div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section id="s-exam" class="screen">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <button class="btn ghost" id="backModels" style="padding:7px 12px;font-size:13px">→ النماذج</button>
+      <div class="spacer"></div>
+      <div class="pill" id="answered">أجبت ٠ من ٢٣</div>
+    </div>
+    <div class="card" style="padding:14px 16px">
+      <h2 id="examTitle" style="margin:0">نموذج</h2>
+      <p class="lead" id="examSub" style="margin:4px 0 0">٢٣ درجة · الاختياري بيتحسب فورًا، والمكتوب بيتصحح عند المستر</p>
+    </div>
+    <div id="examBody"></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="s-result" class="screen">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <button class="btn ghost" id="backModels2" style="padding:7px 12px;font-size:13px">→ النماذج</button>
+      <div class="spacer"></div>
+      <div class="pill" id="resultPill">النتيجة</div>
+    </div>
+    <div class="card" id="resultCard"></div>
+    <div class="card">
+      <h2>ابعت ورقتك للمستر</h2>
+      <p class="lead">اضغط الزرار، وبعدها اضغط <b>Send</b> في برنامج الإيميل عندك. لو مقفشتش الإيميل، الورقة مش بتوصل.</p>
+      <a class="btn wide" id="mailBtn" href="#">ابعت ورقتك على الإيميل</a>
+      <a class="btn wide ghost" id="gmailBtn" href="#" style="margin-top:8px">فتح Gmail وإرسال</a>
+      <p class="hint" id="sentHint"></p>
+    </div>
+    <div class="card" id="answersCard"></div>
+  </section>
+</div>
+
+<div class="bar" id="examBar" style="display:none"><div class="inner">
+  <div class="cnt" id="submitCount">٠ / ٢٣</div>
+  <button class="btn" id="submitBtn" style="flex:1">إرسال الورقة</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="box2">
+  <h2 style="margin-top:0">تأكيد الإرسال</h2>
+  <p id="modalText" style="font-size:14.5px"></p>
+  <div style="display:flex;gap:10px;margin-top:16px">
+    <button class="btn ghost" id="confirmNo" style="flex:1">لسه</button>
+    <button class="btn" id="confirmYes" style="flex:1">أيوه، سلّم</button>
+  </div>
+</div></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var MODELS = window.__P1_MODELS__ || [];
+  var GROUPS = window.__P1_GROUPS__ || [];
+  var MARKS = { s1: 4, s2: 4, s3: 5, s4: 3, s5: 4, s6: 3 };
+  var AUTO = 5, TOTAL = 23;
+  var MAIL = '8uqq05@mail.instinct.com';
+  var SUBJ = 'P1-EXAM';
+  var LET = ['a', 'b', 'c', 'd'];
+  var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+
+  function ar(n) {
+    return String(n).replace(/\d/g, function (d) { return AR[+d]; });
+  }
+  function arNum(n) {   // allows halves -> ٤٫٥
+    var s = (Math.round(n * 2) / 2).toString();
+    return ar(s).replace('.', '٫');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, txt) { var d = document.createElement(t); if (c) d.className = c; if (txt != null) d.textContent = txt; return d; }
+
+  var S = { name: '', klass: '', model: null, ans: {}, completed: [], results: {} };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  function key() { return 'p1o.' + (S.name || '') + '|' + (S.klass || ''); }
+  function save() { store.set(key(), JSON.stringify({ completed: S.completed, results: S.results })); }
+  function load() {
+    try {
+      var raw = store.get(key());
+      if (raw) { var o = JSON.parse(raw); S.completed = o.completed || []; S.results = o.results || {}; }
+    } catch (e) { S.completed = []; S.results = {}; }
+  }
+  function show(id) {
+    ['s-name', 's-models', 's-exam', 's-result'].forEach(function (s) { $(s).classList.remove('on'); });
+    $(id).classList.add('on');
+    $('examBar').style.display = (id === 's-exam') ? 'block' : 'none';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- gate ---------- */
+  function boot() {
+    var n = store.get('p1o.name') || '', c = store.get('p1o.class') || '';
+    if (GROUPS.length) {
+      var inp = $('classInput');
+      var sel = document.createElement('select');
+      sel.id = 'classInput';
+      var o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = 'اختار مجموعتك';
+      sel.appendChild(o0);
+      GROUPS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; sel.appendChild(o); });
+      inp.parentNode.replaceChild(sel, inp);
+    }
+    $('nameInput').value = n;
+    $('classInput').value = c;
+    $('nameBtn').addEventListener('click', submitName);
+    ['nameInput', 'classInput'].forEach(function (id) {
+      var node = $(id);
+      if (node && node.tagName === 'INPUT') node.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitName(); });
+    });
+    $('changeName').addEventListener('click', function () { show('s-name'); });
+    $('backModels').addEventListener('click', function () { renderModels(); show('s-models'); });
+    $('backModels2').addEventListener('click', function () { renderModels(); show('s-models'); });
+    $('confirmNo').addEventListener('click', function () { $('modal').classList.remove('on'); });
+    $('confirmYes').addEventListener('click', function () { $('modal').classList.remove('on'); doSubmit(); });
+    $('submitBtn').addEventListener('click', askSubmit);
+    if (n && c) { S.name = n; S.klass = c; load(); renderModels(); show('s-models'); }
+    else show('s-name');
+  }
+  function submitName() {
+    var n = ($('nameInput').value || '').trim().replace(/\s+/g, ' ');
+    var c = ($('classInput').value || '').trim().replace(/\s+/g, ' ');
+    if (n.replace(/[^\u0600-\u06FFa-zA-Z]/g, '').length < 3) { $('nameErr').textContent = 'اكتب اسمك كامل (٣ حروف على الأقل).'; return; }
+    if (!c) { $('nameErr').textContent = 'اكتب مجموعتك.'; return; }
+    $('nameErr').textContent = '';
+    S.name = n; S.klass = c;
+    store.set('p1o.name', n); store.set('p1o.class', c);
+    load(); renderModels(); show('s-models');
+  }
+
+  /* ---------- models ---------- */
+  function modelName(id) { return 'نموذج ' + ar(id); }
+  function nextOpen() { var n = 1; while (S.completed.indexOf(n) !== -1) n++; return n; }
+  function renderModels() {
+    var open = nextOpen();
+    $('greet').textContent = 'أهلًا، ' + S.name;
+    $('greetSub').textContent = 'مجموعة: ' + S.klass;
+    $('modelsCount').textContent = 'خلصت ' + ar(S.completed.length) + ' من ' + ar(MODELS.length);
+    var g = $('modelsGrid');
+    g.innerHTML = '';
+    MODELS.forEach(function (m) {
+      var done = S.completed.indexOf(m.id) !== -1;
+      var unlocked = m.id <= open;
+      var st = done ? 'شوف درجتك' : (unlocked ? 'ابدأ الامتحان' : 'مقفول');
+      var b = el('button', 'model' + (done ? ' done' : '') + (unlocked || done ? '' : ' locked'));
+      b.innerHTML = '<span class="num">' + (m.id < 10 ? '0' + m.id : m.id) + '</span>' +
+        '<span class="nm">' + modelName(m.id) + '</span>' +
+        '<span class="st">' + st + '</span>' +
+        (unlocked || done ? '' : '<span class="lock">🔒</span>');
+      if (done) b.addEventListener('click', function () { openResult(m.id); });
+      else if (unlocked) b.addEventListener('click', function () { startModel(m.id); });
+      else b.addEventListener('click', function () { $('lockNote').textContent = 'النموذج ده مقفول — خلّص اللي قبله الأول.'; });
+      g.appendChild(b);
+    });
+    var note = $('lockNote');
+    if (open > MODELS.length) note.textContent = 'خلصت كل النماذج. 👏';
+    else if (open === 1) note.textContent = 'النموذج الأول مفتوح. كل نموذج بيفتح بعد ما تخلّص اللي قبله.';
+    else note.textContent = 'النموذج ' + ar(open) + ' مفتوح دلوقتي.';
+  }
+
+  /* ---------- exam ---------- */
+  function startModel(id) {
+    var m = MODELS.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    S.model = m; S.ans = {};
+    $('examTitle').textContent = modelName(id);
+    renderExam();
+    show('s-exam');
+  }
+  function setAns(k, v) { S.ans[k] = v; updateCount(); }
+  function answeredCount() {
+    var n = 0;
+    Object.keys(S.ans).forEach(function (k) { if (String(S.ans[k] || '').trim() !== '') n++; });
+    return n;
+  }
+  function updateCount() {
+    var n = answeredCount();
+    $('answered').textContent = 'أجبت ' + ar(n) + ' من ' + ar(TOTAL);
+    $('submitCount').textContent = ar(n) + ' / ' + ar(TOTAL);
+  }
+  var QN = 0;
+  function qHead(text) {
+    QN++;
+    var d = el('div', 'q-head');
+    d.appendChild(el('div', 'qn', String(QN)));
+    var t = el('div', 'q-txt en');
+    t.innerHTML = esc(text).replace(/\.{4,}/g, '..........');
+    d.appendChild(t);
+    return d;
+  }
+  function mcqBlock(item, key) {
+    var wrap = el('div', 'q');
+    wrap.appendChild(qHead(item.q));
+    var ul = el('ul', 'opts');
+    item.o.forEach(function (opt, i) {
+      var lt = LET[i];
+      var li = el('li', 'opt' + (S.ans[key] === lt ? ' sel' : ''));
+      li.innerHTML = '<span class="lt">' + lt + '</span><span class="en" style="flex:1">' + esc(opt) + '</span>';
+      li.addEventListener('click', function () {
+        Array.prototype.forEach.call(ul.children, function (c) { c.classList.remove('sel'); });
+        li.classList.add('sel');
+        setAns(key, lt);
+      });
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+    return wrap;
+  }
+  function textBlock(prompt, key, ph, chap) {
+    var wrap = el('div', 'q');
+    if (chap) wrap.appendChild(el('div', 'chap', chap));
+    wrap.appendChild(qHead(prompt));
+    var ta = el('textarea');
+    ta.setAttribute('rows', '3');
+    ta.setAttribute('placeholder', ph || 'اكتب إجابتك بالإنجليزي');
+    ta.setAttribute('dir', 'ltr');
+    ta.value = S.ans[key] || '';
+    ta.addEventListener('input', function () { setAns(key, ta.value); });
+    wrap.appendChild(ta);
+    return wrap;
+  }
+  function secCard(title, marks, kids) {
+    var s = el('div', 'sec');
+    var h = el('div', 'sec-head');
+    h.appendChild(el('h3', '', title));
+    h.appendChild(el('span', 'm', ar(marks) + ' درجات'));
+    s.appendChild(h);
+    var b = el('div', 'sec-body');
+    kids.forEach(function (k) { b.appendChild(k); });
+    s.appendChild(b);
+    return s;
+  }
+  function completeBlock(s2) {
+    var wrap = el('div');
+    var box = el('div', 'box');
+    s2.box.forEach(function (w) { box.appendChild(el('span', '', w)); });
+    wrap.appendChild(box);
+    var p = el('div', 'passage en');
+    var parts = s2.text.split(/\((\d)\)\s*\.{2,}\s*/);
+    var html = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) {
+        var n = Number(parts[i]);
+        var k = 's2_' + (n - 1);
+        html += '<input class="blank" data-k="' + k + '" placeholder="(' + n + ')" dir="ltr" value="' + esc(S.ans[k] || '') + '">';
+      } else html += esc(parts[i]);
+    }
+    p.innerHTML = html;
+    wrap.appendChild(p);
+    return wrap;
+  }
+  function dialogueBlock(d) {
+    var wrap = el('div');
+    if (d.intro) wrap.appendChild(el('div', 'chap', d.intro));
+    var box = el('div', 'dlg en');
+    d.lines.forEach(function (line) {
+      var div = el('div', 'line');
+      div.innerHTML = '<span class="spk">' + esc(line[0]) + ':</span>' + esc(line[1]).replace(/\((\d)\)\s*\.{2,}\s*/g, function (mm, n) {
+        var k = 's6_' + (Number(n) - 1);
+        return '<input class="blank" data-k="' + k + '" placeholder="(' + n + ')" dir="ltr" value="' + esc(S.ans[k] || '') + '">';
+      });
+      box.appendChild(div);
+    });
+    wrap.appendChild(box);
+    return wrap;
+  }
+  function renderExam() {
+    QN = 0;
+    var m = S.model, root = $('examBody');
+    root.innerHTML = '';
+    root.appendChild(secCard('أولًا · Choose the correct answer', MARKS.s1,
+      m.s1.map(function (it, i) { return mcqBlock(it, 's1_' + i); })));
+    root.appendChild(secCard('ثانيًا · Read and complete', MARKS.s2, [completeBlock(m.s2)]));
+    var s3 = [el('div', 'passage en')];
+    s3[0].innerHTML = esc(m.s3.passage).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');
+    m.s3.mcq.forEach(function (it, i) { s3.push(mcqBlock(it, 's3m_' + i)); });
+    m.s3.qs.forEach(function (q, i) { s3.push(textBlock(q, 's3q_' + i)); });
+    root.appendChild(secCard('ثالثًا · Reading passage', MARKS.s3, s3));
+    root.appendChild(secCard('رابعًا · Story', MARKS.s4,
+      m.s4.map(function (q, i) { return textBlock(q.q, 's4_' + i, 'اكتب إجابتك بالإنجليزي', q.chapter); })));
+    root.appendChild(secCard('خامسًا · Rewrite', MARKS.s5,
+      m.s5.map(function (q, i) { return textBlock(q.q, 's5_' + i, 'اكتب الجملة كاملة'); })));
+    root.appendChild(secCard('سادسًا · Complete the dialogue', MARKS.s6, [dialogueBlock(m.s6)]));
+    Array.prototype.forEach.call(root.querySelectorAll('.blank'), function (inp) {
+      inp.addEventListener('input', function () { setAns(inp.getAttribute('data-k'), inp.value); });
+    });
+    updateCount();
+  }
+
+  /* ---------- marking (MCQ only) ---------- */
+  function scoreMcq(m, ans) {
+    var s = 0;
+    (m.s1 || []).forEach(function (it, i) { if (String(ans['s1_' + i] || '').toLowerCase() === it.a) s += 1; });
+    (m.s3.mcq || []).forEach(function (it, i) { if (String(ans['s3m_' + i] || '').toLowerCase() === it.a) s += 0.5; });
+    return s;
+  }
+  function askSubmit() {
+    var n = answeredCount();
+    $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ' + ar(TOTAL) + ' سؤال. بعد الإرسال هتشوف درجة الاختياري، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
+    $('modal').classList.add('on');
+  }
+  function doSubmit() {
+    var m = S.model;
+    var mcq = scoreMcq(m, S.ans);
+    S.results[m.id] = { mcq: mcq, ans: JSON.parse(JSON.stringify(S.ans)), at: new Date().toISOString() };
+    if (S.completed.indexOf(m.id) === -1) S.completed.push(m.id);
+    S.completed.sort(function (a, b) { return a - b; });
+    save(); openResult(m.id); renderModels();
+  }
+
+  /* ---------- result ---------- */
+  function writtenItems(m, ans) {
+    var A = ans || {};
+    var out = [];
+    (m.s3.qs || []).forEach(function (q, i) { out.push({ sec: 'القطعة', q: q, a: A['s3q_' + i] }); });
+    (m.s4 || []).forEach(function (q, i) { out.push({ sec: 'القصة', q: q.q, a: A['s4_' + i] }); });
+    (m.s5 || []).forEach(function (q, i) { out.push({ sec: 'إعادة الصياغة', q: q.q, a: A['s5_' + i] }); });
+    (m.s6.ans || []).forEach(function (x, i) { out.push({ sec: 'المحادثة', q: 'الفراغ ' + ar(i + 1), a: A['s6_' + i] }); });
+    (m.s2.ans || []).forEach(function (x, i) { out.push({ sec: 'إكمال النص', q: 'الفراغ ' + ar(i + 1), a: A['s2_' + i] }); });
+    return out;
+  }
+  function cut(t, lim) {
+    t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    if (!t) return '-';
+    return t.length > lim ? t.slice(0, lim - 3) + '...' : t;
+  }
+  function paperText(m, r, cap) {
+    var lim = cap || 150;
+    var code = { 'إكمال النص': 'C', 'القطعة': 'P', 'القصة': 'S', 'إعادة الصياغة': 'R', 'المحادثة': 'D' };
+    var lines = [];
+    lines.push('name: ' + S.name);
+    lines.push('group: ' + S.klass);
+    lines.push('model: ' + m.id + ' | mcq: ' + r.mcq + '/5 | total: 23');
+    var ch = [];
+    (m.s1 || []).forEach(function (it, i) { ch.push((i + 1) + (r.ans['s1_' + i] || '-')); });
+    lines.push('choices: ' + ch.join(' '));
+    lines.push('passage mcq: ' + (r.ans['s3m_0'] || '-') + ' ' + (r.ans['s3m_1'] || '-'));
+    writtenItems(m, r.ans).forEach(function (it, i) {
+      lines.push((i + 1) + (code[it.sec] || '') + ' ' + cut(it.a, lim));
+    });
+    return lines.join('\n');
+  }
+  function subjectLine(m, r) { return SUBJ + ' M' + m.id + ' ' + r.mcq + '/5'; }
+  function fitLink(build, m, r) {
+    var cap = 150, href = build(cap);
+    while (href.length > 1750 && cap > 20) { cap = Math.floor(cap * 0.7); href = build(cap); }
+    return href;
+  }
+  function mailHref(m, r) {
+    return fitLink(function (cap) {
+      return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subjectLine(m, r)) + '&body=' + encodeURIComponent(paperText(m, r, cap));
+    }, m, r);
+  }
+  function gmailHref(m, r) {
+    return fitLink(function (cap) {
+      return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(MAIL) + '&su=' + encodeURIComponent(subjectLine(m, r)) + '&body=' + encodeURIComponent(paperText(m, r, cap));
+    }, m, r);
+  }
+  function openResult(id) {
+    var m = MODELS.filter(function (x) { return x.id === id; })[0];
+    var r = S.results[id];
+    if (!m || !r) return;
+    $('resultPill').textContent = modelName(id);
+    var html = '<div class="score"><div class="big">' + arNum(r.mcq) + ' <small>/ ' + ar(AUTO) + '</small></div>' +
+      '<div class="cap">' + modelName(id) + ' · درجة الاختياري · المكتوب (' + ar(18) + ' درجة) بيتصحح عند المستر</div></div>' +
+      '<div class="notice">ابعت ورقتك للمستر من الزرار اللي تحت، عشان يصحح الـ ' + ar(18) + ' درجة المكتوبة ويبعتلك الدرجة النهائية من ' + ar(TOTAL) + '.</div>';
+    $('resultCard').innerHTML = html;
+
+    var rows = [];
+    function pushMcq(label, it, given) {
+      var ok = String(given || '').toLowerCase() === it.a;
+      var ci = LET.indexOf(it.a);
+      rows.push('<div class="item ' + (ok ? 'ok' : 'no') + '"><div class="it-top"><span>' + esc(label) + '</span><span>' + (ok ? '✓' : '✗') + '</span></div>' +
+        '<div class="en" style="font-size:13.5px">' + esc(it.q) + '</div>' +
+        '<div class="it-m"><b>الصح:</b> <span class="en">' + it.a + ') ' + esc(it.o[ci]) + '</span></div>' +
+        (ok ? '' : '<div class="it-a"><b>إجابتك:</b> <span class="en">' + (given ? given + ') ' + esc(it.o[LET.indexOf(given)] || '') : '—') + '</span></div>') +
+        '</div>');
+    }
+    (m.s1 || []).forEach(function (it, i) { pushMcq('Choose', it, r.ans['s1_' + i]); });
+    (m.s3.mcq || []).forEach(function (it, i) { pushMcq('Reading', it, r.ans['s3m_' + i]); });
+    $('answersCard').innerHTML = '<h2>مراجعة الاختياري</h2>' + rows.join('');
+
+    var href = mailHref(m, r);
+    $('mailBtn').setAttribute('href', href);
+    $('gmailBtn').setAttribute('href', gmailHref(m, r));
+    $('sentHint').textContent = 'الورقة بتتبعت من إيميلك انت. لو الزرار مش فاتح الإيميل، انسخ الإجابات من هنا وابعتهم للمستر.';
+    show('s-result');
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
