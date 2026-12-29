@@ -105,6 +105,15 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
 .item.no{border-color:#f0c9c3;background:#fffbfa}
 .it-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
 .it-m,.it-a{font-size:13.5px;margin-top:3px}
+.pick{position:relative}
+.pick-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:right}
+.pick-btn.open,.pick-btn:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+.pick-btn .caret{color:var(--muted);font-size:12px}
+.pick-btn.empty #groupBtnTxt{color:#9aa8a8}
+.pick-list{position:absolute;inset-inline:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(16,40,36,.14);margin:0;padding:6px;list-style:none;display:none;z-index:15}
+.pick-list.open{display:block}
+.pick-list li{padding:11px 12px;border-radius:9px;cursor:pointer;font-size:15px}
+.pick-list li:hover,.pick-list li.sel{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
 .warn{background:#fdf3f1;border:1px solid #f0cdc6;border-radius:11px;padding:11px 12px;font-size:13.5px;color:#8c2f24}
 </style>
 </head>
@@ -122,12 +131,17 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     <div class="card">
       <h1>امتحانات إنجليزي تفاعلية</h1>
       <p class="lead">الصف الأول الإعدادي · الترم الأول · ١٠ نماذج على مواصفات الورقة الامتحانية.<br>
-      اكتب اسمك الثلاثي ومجموعتك زي ما بتكتبهم في الورقة.</p>
+      اكتب اسمك الثلاثي واختار مجموعتك من القايمة.</p>
       <label class="field" for="nameInput">الاسم الثلاثي</label>
       <input id="nameInput" type="text" autocomplete="off" placeholder="مثال: أحمد محمد علي السيد">
       <div style="height:12px"></div>
-      <label class="field" for="classInput">المجموعة</label>
-      <input id="classInput" type="text" autocomplete="off" placeholder="مثال: السبت 12:00">
+      <label class="field">المجموعة</label>
+      <div class="pick" id="groupPick">
+        <button type="button" class="pick-btn empty" id="groupBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="groupBtnTxt">اختار مجموعتك</span><span class="caret">▾</span>
+        </button>
+        <ul class="pick-list" id="groupList" role="listbox"></ul>
+      </div>
       <div class="err" id="nameErr"></div>
       <button class="btn wide" id="nameBtn">ابدأ</button>
       <div class="warn" style="margin-top:14px">⚠️ الورقة مش بتتحفظ لوحدها. مفيش حفظ تلقائي: لو قفلت الصفحة قبل ما تضغط «إرسال» الإجابات بتضيع.</div>
@@ -246,40 +260,59 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   /* ---------- gate ---------- */
   function boot() {
     var n = store.get('p1o.name') || '', c = store.get('p1o.class') || '';
-    if (GROUPS.length) {
-      var inp = $('classInput');
-      var sel = document.createElement('select');
-      sel.id = 'classInput';
-      var o0 = document.createElement('option');
-      o0.value = ''; o0.textContent = 'اختار مجموعتك';
-      sel.appendChild(o0);
-      GROUPS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; sel.appendChild(o); });
-      inp.parentNode.replaceChild(sel, inp);
-    }
-    $('nameInput').value = n;
-    $('classInput').value = c;
-    $('nameBtn').addEventListener('click', submitName);
-    ['nameInput', 'classInput'].forEach(function (id) {
-      var node = $(id);
-      if (node && node.tagName === 'INPUT') node.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitName(); });
+    var gl = $('groupList');
+    GROUPS.forEach(function (g) {
+      var li = el('li', '', g);
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.addEventListener('click', function (ev) { ev.stopPropagation(); setGroup(g); });
+      gl.appendChild(li);
     });
+    $('groupBtn').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      gl.classList.toggle('open');
+      $('groupBtn').classList.toggle('open', gl.classList.contains('open'));
+      $('groupBtn').setAttribute('aria-expanded', gl.classList.contains('open') ? 'true' : 'false');
+    });
+    document.addEventListener('click', function () {
+      gl.classList.remove('open');
+      $('groupBtn').classList.remove('open');
+      $('groupBtn').setAttribute('aria-expanded', 'false');
+    });
+    $('nameInput').value = n;
+    if (c && GROUPS.indexOf(c) !== -1) setGroup(c);
+    $('nameBtn').addEventListener('click', submitName);
+    $('nameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitName(); });
     $('changeName').addEventListener('click', function () { show('s-name'); });
     $('backModels').addEventListener('click', function () { renderModels(); show('s-models'); });
     $('backModels2').addEventListener('click', function () { renderModels(); show('s-models'); });
     $('confirmNo').addEventListener('click', function () { $('modal').classList.remove('on'); });
     $('confirmYes').addEventListener('click', function () { $('modal').classList.remove('on'); doSubmit(); });
     $('submitBtn').addEventListener('click', askSubmit);
-    if (n && c) { S.name = n; S.klass = c; load(); renderModels(); show('s-models'); }
+    if (n && S.klass) { S.name = n; load(); renderModels(); show('s-models'); }
     else show('s-name');
+  }
+  function setGroup(g) {
+    S.klass = g;
+    $('groupBtnTxt').textContent = g;
+    $('groupBtn').classList.remove('empty');
+    Array.prototype.forEach.call($('groupList').children, function (li) {
+      var on = li.textContent === g;
+      li.classList.toggle('sel', on);
+      li.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('groupList').classList.remove('open');
+    $('groupBtn').classList.remove('open');
+    $('groupBtn').setAttribute('aria-expanded', 'false');
+    $('nameErr').textContent = '';
   }
   function submitName() {
     var n = ($('nameInput').value || '').trim().replace(/\s+/g, ' ');
-    var c = ($('classInput').value || '').trim().replace(/\s+/g, ' ');
     if (n.replace(/[^\u0600-\u06FFa-zA-Z]/g, '').length < 3) { $('nameErr').textContent = 'اكتب اسمك كامل (٣ حروف على الأقل).'; return; }
-    if (!c) { $('nameErr').textContent = 'اكتب مجموعتك.'; return; }
+    if (!S.klass || GROUPS.indexOf(S.klass) === -1) { $('nameErr').textContent = 'اختار مجموعتك من القايمة.'; return; }
     $('nameErr').textContent = '';
-    S.name = n; S.klass = c;
-    store.set('p1o.name', n); store.set('p1o.class', c);
+    S.name = n;
+    store.set('p1o.name', n); store.set('p1o.class', S.klass);
     load(); renderModels(); show('s-models');
   }
 
