@@ -22,7 +22,7 @@ body{
   font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
 }
 .en{font-family:"Segoe UI",Arial,Helvetica,sans-serif; direction:ltr; text-align:left; line-height:1.65}
-.wrap{max-width:800px;margin:0 auto;padding:0 14px 96px}
+.wrap{max-width:800px;margin:0 auto;padding:0 14px 132px}
 .topbar{position:sticky;top:0;z-index:20;background:rgba(244,247,246,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar .inner{max-width:800px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
 .brand{font-weight:700;font-size:15px;letter-spacing:.2px;color:var(--accent-dark)}
@@ -114,6 +114,17 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
 .pick-list.open{display:block}
 .pick-list li{padding:11px 12px;border-radius:9px;cursor:pointer;font-size:15px}
 .pick-list li:hover,.pick-list li.sel{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
+.ccnt{font-size:11.5px;color:var(--muted);margin-top:5px;text-align:left;direction:ltr}
+.ccnt.near{color:#8a5f0f}
+.ccnt.over{color:var(--bad);font-weight:700}
+.sizerow{display:flex;align-items:center;gap:10px}
+.sizebar{flex:1;height:6px;background:#e8eeee;border-radius:99px;overflow:hidden}
+.sizebar-fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+.sizebar-fill.near{background:#c58a1f}
+.sizebar-fill.over{background:var(--bad)}
+.sz{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.sz.near{color:#8a5f0f}
+.sz.over{color:var(--bad);font-weight:700}
 .warn{background:#fdf3f1;border:1px solid #f0cdc6;border-radius:11px;padding:11px 12px;font-size:13.5px;color:#8c2f24}
 </style>
 </head>
@@ -197,9 +208,22 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   </section>
 </div>
 
-<div class="bar" id="examBar" style="display:none"><div class="inner">
-  <div class="cnt" id="submitCount">٠ / ٢٣</div>
-  <button class="btn" id="submitBtn" style="flex:1">إرسال الورقة</button>
+<div class="bar" id="examBar" style="display:none"><div class="inner" style="flex-direction:column;align-items:stretch;gap:7px">
+  <div class="sizerow">
+    <div class="sizebar"><div class="sizebar-fill" id="sizeBar"></div></div>
+    <span class="sz" id="paperSize">حجم الورقة ٠٪</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="cnt" id="submitCount">٠ / ٢٣</div>
+    <button class="btn" id="submitBtn" style="flex:1">إرسال الورقة</button>
+  </div>
+</div></div>
+
+<div class="modal" id="modalLong"><div class="box2">
+  <h2 style="margin-top:0">الورقة طويلة</h2>
+  <p id="longText" style="font-size:14.5px"></p>
+  <p class="hint">الحد الأقصى لكل إجابة ٣٠٠ حرف، والورقة كلها لازم تدخل في رسالة واحدة. اختصر البنود اللي فوق وابعت تاني.</p>
+  <button class="btn wide" id="longBack" style="margin-top:14px">رجّعني أكتب</button>
 </div></div>
 
 <div class="modal" id="modal"><div class="box2">
@@ -211,13 +235,15 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   </div>
 </div></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>
 (function () {
   var MODELS = window.__P1_MODELS__ || [];
   var GROUPS = window.__P1_GROUPS__ || [];
   var MARKS = { s1: 4, s2: 4, s3: 5, s4: 3, s5: 4, s6: 3 };
   var AUTO = 5, TOTAL = 23;
+  var CAP = 300;      /* أقصى عدد حروف لأي إجابة */
+  var LIMIT = 8000;   /* أقصى طول للينك الإرسال */
   var MAIL = '8uqq05@mail.instinct.com';
   var SUBJ = 'P1-EXAM';
   var LET = ['a', 'b', 'c', 'd'];
@@ -287,6 +313,7 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     $('backModels').addEventListener('click', function () { renderModels(); show('s-models'); });
     $('backModels2').addEventListener('click', function () { renderModels(); show('s-models'); });
     $('confirmNo').addEventListener('click', function () { $('modal').classList.remove('on'); });
+    $('longBack').addEventListener('click', function () { $('modalLong').classList.remove('on'); });
     $('confirmYes').addEventListener('click', function () { $('modal').classList.remove('on'); doSubmit(); });
     $('submitBtn').addEventListener('click', askSubmit);
     if (n && S.klass) { S.name = n; load(); renderModels(); show('s-models'); }
@@ -365,6 +392,7 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     var n = answeredCount();
     $('answered').textContent = 'أجبت ' + ar(n) + ' من ' + ar(TOTAL);
     $('submitCount').textContent = ar(n) + ' / ' + ar(TOTAL);
+    updateSize();
   }
   var QN = 0;
   function qHead(text) {
@@ -403,8 +431,11 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     ta.setAttribute('placeholder', ph || 'اكتب إجابتك بالإنجليزي');
     ta.setAttribute('dir', 'ltr');
     ta.value = S.ans[key] || '';
-    ta.addEventListener('input', function () { setAns(key, ta.value); });
+    var cnt = el('div', 'ccnt');
+    ta.addEventListener('input', function () { setAns(key, ta.value); paintCounter(ta.value, cnt); });
     wrap.appendChild(ta);
+    wrap.appendChild(cnt);
+    paintCounter(ta.value, cnt);
     return wrap;
   }
   function secCard(title, marks, kids) {
@@ -452,6 +483,21 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     wrap.appendChild(box);
     return wrap;
   }
+  function paintCounter(v, node) {
+    var n = String(v || '').length;
+    node.textContent = ar(n) + ' / ' + ar(CAP);
+    node.className = 'ccnt' + (n > CAP ? ' over' : (n > CAP * 0.9 ? ' near' : ''));
+  }
+  function paperItems(m, A) {
+    A = A || {};
+    var out = [];
+    (m.s2.ans || []).forEach(function (x, i) { out.push({ code: 'C' + (i + 1), label: 'إكمال النص ' + ar(i + 1), a: A['s2_' + i] }); });
+    (m.s3.qs || []).forEach(function (q, i) { out.push({ code: 'P' + (i + 1), label: 'القطعة ' + ar(i + 1), a: A['s3q_' + i] }); });
+    (m.s4 || []).forEach(function (q, i) { out.push({ code: 'S' + (i + 1), label: 'القصة ' + ar(i + 1), a: A['s4_' + i] }); });
+    (m.s5 || []).forEach(function (q, i) { out.push({ code: 'R' + (i + 1), label: 'إعادة الصياغة ' + ar(i + 1), a: A['s5_' + i] }); });
+    (m.s6.ans || []).forEach(function (x, i) { out.push({ code: 'D' + (i + 1), label: 'المحادثة ' + ar(i + 1), a: A['s6_' + i] }); });
+    return out;
+  }
   function renderExam() {
     QN = 0;
     var m = S.model, root = $('examBody');
@@ -483,6 +529,9 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     return s;
   }
   function askSubmit() {
+    var m = S.model;
+    var over = overItems(m, S.ans);
+    if (over.length) { showTooLong(over); return; }
     var n = answeredCount();
     $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ' + ar(TOTAL) + ' سؤال. بعد الإرسال هتشوف درجة الاختياري، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
     $('modal').classList.add('on');
@@ -497,52 +546,68 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   }
 
   /* ---------- result ---------- */
-  function writtenItems(m, ans) {
-    var A = ans || {};
-    var out = [];
-    (m.s3.qs || []).forEach(function (q, i) { out.push({ sec: 'القطعة', q: q, a: A['s3q_' + i] }); });
-    (m.s4 || []).forEach(function (q, i) { out.push({ sec: 'القصة', q: q.q, a: A['s4_' + i] }); });
-    (m.s5 || []).forEach(function (q, i) { out.push({ sec: 'إعادة الصياغة', q: q.q, a: A['s5_' + i] }); });
-    (m.s6.ans || []).forEach(function (x, i) { out.push({ sec: 'المحادثة', q: 'الفراغ ' + ar(i + 1), a: A['s6_' + i] }); });
-    (m.s2.ans || []).forEach(function (x, i) { out.push({ sec: 'إكمال النص', q: 'الفراغ ' + ar(i + 1), a: A['s2_' + i] }); });
-    return out;
-  }
-  function cut(t, lim) {
-    t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
-    if (!t) return '-';
-    return t.length > lim ? t.slice(0, lim - 3) + '...' : t;
-  }
-  function paperText(m, r, cap) {
-    var lim = cap || 150;
-    var code = { 'إكمال النص': 'C', 'القطعة': 'P', 'القصة': 'S', 'إعادة الصياغة': 'R', 'المحادثة': 'D' };
-    var lines = [];
-    lines.push('name: ' + S.name);
-    lines.push('group: ' + S.klass);
-    lines.push('model: ' + m.id + ' | mcq: ' + r.mcq + '/5 | total: 23');
+  function paperText(m, r) {
+    var A = (r && r.ans) || {};
+    var L = [];
+    L.push('n:' + S.name);
+    L.push('g:' + S.klass);
+    L.push('m:' + m.id + ' q:' + (r ? r.mcq : 0) + '/5');
     var ch = [];
-    (m.s1 || []).forEach(function (it, i) { ch.push((i + 1) + (r.ans['s1_' + i] || '-')); });
-    lines.push('choices: ' + ch.join(' '));
-    lines.push('passage mcq: ' + (r.ans['s3m_0'] || '-') + ' ' + (r.ans['s3m_1'] || '-'));
-    writtenItems(m, r.ans).forEach(function (it, i) {
-      lines.push((i + 1) + (code[it.sec] || '') + ' ' + cut(it.a, lim));
+    (m.s1 || []).forEach(function (it, i) { ch.push((i + 1) + (A['s1_' + i] || '-')); });
+    L.push('c:' + ch.join(' '));
+    L.push('p:' + (A['s3m_0'] || '-') + ' ' + (A['s3m_1'] || '-'));
+    paperItems(m, A).forEach(function (it) {
+      L.push(it.code + ':' + String(it.a == null ? '' : it.a).replace(/\s+/g, ' ').trim());
     });
-    return lines.join('\n');
+    return L.join('\n');
   }
   function subjectLine(m, r) { return SUBJ + ' M' + m.id + ' ' + r.mcq + '/5'; }
-  function fitLink(build, m, r) {
-    var cap = 150, href = build(cap);
-    while (href.length > 1750 && cap > 20) { cap = Math.floor(cap * 0.7); href = build(cap); }
-    return href;
-  }
   function mailHref(m, r) {
-    return fitLink(function (cap) {
-      return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subjectLine(m, r)) + '&body=' + encodeURIComponent(paperText(m, r, cap));
-    }, m, r);
+    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subjectLine(m, r)) +
+      '&body=' + encodeURIComponent(paperText(m, r));
   }
   function gmailHref(m, r) {
-    return fitLink(function (cap) {
-      return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(MAIL) + '&su=' + encodeURIComponent(subjectLine(m, r)) + '&body=' + encodeURIComponent(paperText(m, r, cap));
-    }, m, r);
+    return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(MAIL) +
+      '&su=' + encodeURIComponent(subjectLine(m, r)) + '&body=' + encodeURIComponent(paperText(m, r));
+  }
+  function paperLen(m, ans) {
+    var r = { mcq: scoreMcq(m, ans), ans: ans };
+    return Math.max(mailHref(m, r).length, gmailHref(m, r).length);
+  }
+  function updateSize() {
+    var m = S.model, node = $('paperSize'), bar = $('sizeBar');
+    if (!m || !node) return;
+    var pct = Math.round(paperLen(m, S.ans) * 100 / LIMIT);
+    node.textContent = 'حجم الورقة ' + ar(pct) + '٪';
+    node.className = 'sz' + (pct >= 100 ? ' over' : (pct >= 80 ? ' near' : ''));
+    if (bar) {
+      bar.style.width = Math.min(100, pct) + '%';
+      bar.className = 'sizebar-fill' + (pct >= 100 ? ' over' : (pct >= 80 ? ' near' : ''));
+    }
+  }
+  function overItems(m, ans) {
+    var items = paperItems(m, ans);
+    var over = items.filter(function (it) { return String(it.a == null ? '' : it.a).length > CAP; });
+    if (over.length) return over;
+    var total = paperLen(m, ans);
+    if (total <= LIMIT) return [];
+    var excess = total - LIMIT;
+    var sorted = items.slice().sort(function (a, b) {
+      return String(b.a || '').length - String(a.a || '').length;
+    });
+    var out = [], got = 0;
+    for (var i = 0; i < sorted.length && got < excess; i++) {
+      var n = String(sorted[i].a || '').length;
+      if (!n) continue;
+      out.push(sorted[i]);
+      got += n;
+    }
+    return out.length ? out : sorted.slice(0, 3);
+  }
+  function showTooLong(items) {
+    var names = items.map(function (it) { return it.label; }).join('، ');
+    $('longText').textContent = 'الورقة طويلة — اختصر الإجابات دي: ' + names;
+    $('modalLong').classList.add('on');
   }
   function openResult(id) {
     var m = MODELS.filter(function (x) { return x.id === id; })[0];
