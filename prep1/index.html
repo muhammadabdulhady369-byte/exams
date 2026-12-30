@@ -231,6 +231,11 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   </div>
 </div></div>
 
+<div class="modal" id="modalStale"><div class="box2">
+  <h2 style="margin-top:0">الصفحة قديمة</h2>
+  <p style="font-size:14.5px">فيه نسخة أحدث من الصفحة. اعمل تحديث الأول عشان ورقتك تتبعت كاملة ومفيش إجابة تتقص.</p>
+  <button class="btn wide" id="staleReload" style="margin-top:14px">تحديث الصفحة</button>
+</div></div>
 <div class="modal" id="modalLong"><div class="box2">
   <h2 style="margin-top:0">الورقة طويلة</h2>
   <p id="longText" style="font-size:14.5px"></p>
@@ -258,6 +263,7 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   var LIMIT = 8000;   /* أقصى طول للينك الإرسال */
   var MAIL = '8uqq05@mail.instinct.com';
   var SUBJ = 'P1-EXAM';
+  var BUILD = '2026-12-30-2130';
   var LET = ['a', 'b', 'c', 'd'];
   var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 
@@ -343,7 +349,15 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     $('longBack').addEventListener('click', function () { $('modalLong').classList.remove('on'); });
     $('confirmYes').addEventListener('click', function () { $('modal').classList.remove('on'); doSubmit(); });
     $('copyPaper').addEventListener('click', copyPaper);
+    $('staleReload').addEventListener('click', function () { location.href = location.pathname + '?r=' + Date.now(); });
     $('submitBtn').addEventListener('click', askSubmit);
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }); } catch (e) {}
+    }
+    autoUpdate();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkBuild(function (stale) { if (stale) showStale(); });
+    });
     if (n && S.klass) { S.name = n; load(); renderModels(); show('s-models'); }
     else show('s-name');
   }
@@ -557,13 +571,50 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     return s;
   }
   function askSubmit() {
-    var m = S.model;
-    var over = overItems(m, S.ans);
-    if (over.length) { showTooLong(over); return; }
-    var n = answeredCount();
-    $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ' + ar(TOTAL) + ' سؤال. بعد الإرسال هتشوف درجة الاختياري، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
-    $('modal').classList.add('on');
+    if (S.stale) { showStale(); return; }
+    checkBuild(function (stale) {
+      if (stale) { showStale(); return; }
+      var over = overItems(S.model, S.ans);
+      if (over.length) { showTooLong(over); return; }
+      var n = answeredCount();
+      $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ' + ar(TOTAL) + ' سؤال. بعد الإرسال هتشوف درجة الاختياري، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
+      $('modal').classList.add('on');
+    });
   }
+
+  /* ---------- حماية من النسخة القديمة ---------- */
+  function showStale() { $('modalStale').classList.add('on'); }
+
+  function checkBuild(cb) {
+    var done = false;
+    var finish = function (stale) { if (done) return; done = true; cb(stale); };
+    var timer = setTimeout(function () { finish(false); }, 2500);
+    try {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(timer);
+          if (j && j.v && j.v !== BUILD) { S.stale = true; finish(true); }
+          else { S.stale = false; finish(false); }
+        })
+        .catch(function () { clearTimeout(timer); finish(false); });
+    } catch (e) { clearTimeout(timer); finish(false); }
+  }
+
+  function autoUpdate() {
+    var ss = null;
+    try { ss = window.sessionStorage; } catch (e) {}
+    checkBuild(function (stale) {
+      if (!stale) { try { if (ss) ss.removeItem('p1o.reloaded'); } catch (e) {} return; }
+      var tried = false;
+      try { tried = !!(ss && ss.getItem('p1o.reloaded')); } catch (e) {}
+      if (!tried) {
+        try { if (ss) ss.setItem('p1o.reloaded', '1'); } catch (e) {}
+        location.href = location.pathname + '?r=' + Date.now();
+      } else { showStale(); }
+    });
+  }
+
   function doSubmit() {
     var m = S.model;
     var mcq = scoreMcq(m, S.ans);
@@ -580,6 +631,7 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     L.push('n:' + S.name);
     L.push('g:' + S.klass);
     L.push('m:' + m.id + ' q:' + (r ? r.mcq : 0) + '/5');
+    L.push('v:' + BUILD);
     var ch = [];
     (m.s1 || []).forEach(function (it, i) { ch.push((i + 1) + (A['s1_' + i] || '-')); });
     L.push('c:' + ch.join(' '));
