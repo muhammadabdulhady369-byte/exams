@@ -254,6 +254,11 @@ select#classInput{width:100%;box-sizing:border-box;padding:14px 14px;font:inheri
   <button class="btn" id="submitBtn" style="flex:1">إرسال الورقة</button>
 </div></div>
 
+<div class="modal" id="modalStale"><div class="box">
+  <h3>الصفحة قديمة</h3>
+  <p>فيه نسخة أحدث من الصفحة. اعمل تحديث الأول عشان ورقتك تتبعت كاملة ومفيش إجابة تتقص.</p>
+  <div class="row"><button class="btn wide" id="staleReload" type="button">تحديث الصفحة</button></div>
+</div></div>
 <div class="modal" id="modalLong"><div class="box">
   <h3>الورقة طويلة</h3>
   <p id="longText"></p>
@@ -285,6 +290,7 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
   var LIMIT = 8000;   /* أقصى طول للينك الإرسال */
   var MAIL = '8uqq05@mail.instinct.com';
   var SUBJ = 'P3-EXAM';
+  var BUILD = '2026-12-30-2130';
   var ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
   var LET = ['a', 'b', 'c', 'd'];
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -540,13 +546,51 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
   }
 
   function askSubmit() {
-    var over = overItems(S.model, S.ans);
-    if (over.length) { showTooLong(over); return; }
-    var n = 0;
-    Object.keys(S.ans).forEach(function (k) { if (String(S.ans[k] || '').trim() !== '') n++; });
-    $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ٢٥ سؤال. بعد الإرسال هتشوف درجة الاختياري والإجابات النموذجية، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
-    $('modal').classList.add('on');
+    if (S.stale) { showStale(); return; }
+    checkBuild(function (stale) {
+      if (stale) { showStale(); return; }
+      var over = overItems(S.model, S.ans);
+      if (over.length) { showTooLong(over); return; }
+      var n = 0;
+      Object.keys(S.ans).forEach(function (k) { if (String(S.ans[k] || '').trim() !== '') n++; });
+      $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ٢٥ سؤال. بعد الإرسال هتشوف درجة الاختياري والإجابات النموذجية، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
+      $('modal').classList.add('on');
+    });
   }
+
+  /* ---------- حماية من النسخة القديمة ---------- */
+  function showStale() { $('modalStale').classList.add('on'); }
+
+  function checkBuild(cb) {
+    var done = false;
+    var finish = function (stale) { if (done) return; done = true; cb(stale); };
+    var timer = setTimeout(function () { finish(false); }, 2500);
+    try {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(timer);
+          if (j && j.v && j.v !== BUILD) { S.stale = true; finish(true); }
+          else { S.stale = false; finish(false); }
+        })
+        .catch(function () { clearTimeout(timer); finish(false); });
+    } catch (e) { clearTimeout(timer); finish(false); }
+  }
+
+  function autoUpdate() {
+    var ss = null;
+    try { ss = window.sessionStorage; } catch (e) {}
+    checkBuild(function (stale) {
+      if (!stale) { try { if (ss) ss.removeItem('p3o.reloaded'); } catch (e) {} return; }
+      var tried = false;
+      try { tried = !!(ss && ss.getItem('p3o.reloaded')); } catch (e) {}
+      if (!tried) {
+        try { if (ss) ss.setItem('p3o.reloaded', '1'); } catch (e) {}
+        location.href = location.pathname + '?r=' + Date.now();
+      } else { showStale(); }
+    });
+  }
+
 
   function doSubmit() {
     var m = S.model;
@@ -602,6 +646,7 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
     lines.push('n:' + S.name);
     lines.push('g:' + S.klass);
     lines.push('m:' + m.id + ' q:' + (r.mcq == null ? 'na' : r.mcq + '/9'));
+    L.push('v:' + BUILD);
     if (r.mcq == null) {
       var ch = [];
       for (var i = 0; i < 5; i++) ch.push((i + 1) + (A['s1_' + i] || '-'));
@@ -767,6 +812,14 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
 
   document.addEventListener('DOMContentLoaded', function () {
     $('submitBtn').addEventListener('click', askSubmit);
+    $('staleReload').addEventListener('click', function () { location.href = location.pathname + '?r=' + Date.now(); });
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }); } catch (e) {}
+    }
+    autoUpdate();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkBuild(function (stale) { if (stale) showStale(); });
+    });
     boot();
   });
 })();
