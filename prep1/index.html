@@ -100,6 +100,11 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
 .score .big small{font-size:18px;color:var(--muted);font-weight:600}
 .score .cap{font-size:13px;color:var(--muted);margin-top:4px}
 .notice{background:#fff9ea;border:1px solid #f0e0b8;border-radius:11px;padding:11px 12px;font-size:13.5px;margin:12px 0}
+.paperbox{margin:14px 0 0}
+.paperhead{font-weight:800;font-size:14px;margin-bottom:6px}
+.paper{background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;direction:ltr;text-align:left;color:#16232a}
 .item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:9px;font-size:14px}
 .item.ok{border-color:#bfe0cf;background:#fbfefc}
 .item.no{border-color:#f0c9c3;background:#fffbfa}
@@ -204,6 +209,13 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
       <a class="btn wide ghost" id="gmailBtn" href="#" style="margin-top:8px">فتح Gmail وإرسال</a>
       <p class="hint" id="sentHint"></p>
     </div>
+    <div class="card" id="paperCard">
+      <h2>نص الورقة اللي هتتبعت</h2>
+      <p class="lead">لو الإيميل قص الورقة، انسخها من هنا وابعتها.</p>
+      <pre class="paper" id="paperText" dir="ltr"></pre>
+      <button class="btn wide ghost" id="copyPaper" type="button">نسخ الورقة</button>
+      <p class="hint" id="copyHint"></p>
+    </div>
     <div class="card" id="answersCard"></div>
   </section>
 </div>
@@ -284,6 +296,21 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
   }
 
   /* ---------- gate ---------- */
+  function copyPaper() {
+    var t = $('paperText').textContent || '';
+    var ok = function () { $('copyHint').textContent = 'اتنسخت ✓ الصقها في رسالة إيميل للمستر.'; };
+    var fallback = function () {
+      var rng = document.createRange(); rng.selectNodeContents($('paperText'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rng);
+      try { document.execCommand('copy'); ok(); }
+      catch (e) { $('copyHint').textContent = 'مش قادر أنسخ لوحده — اضغط مطولاً على النص وانسخه.'; }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, fallback); }
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
   function boot() {
     var n = store.get('p1o.name') || '', c = store.get('p1o.class') || '';
     var gl = $('groupList');
@@ -315,6 +342,7 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     $('confirmNo').addEventListener('click', function () { $('modal').classList.remove('on'); });
     $('longBack').addEventListener('click', function () { $('modalLong').classList.remove('on'); });
     $('confirmYes').addEventListener('click', function () { $('modal').classList.remove('on'); doSubmit(); });
+    $('copyPaper').addEventListener('click', copyPaper);
     $('submitBtn').addEventListener('click', askSubmit);
     if (n && S.klass) { S.name = n; load(); renderModels(); show('s-models'); }
     else show('s-name');
@@ -636,6 +664,8 @@ textarea{min-height:70px;resize:vertical;line-height:1.55}
     var href = mailHref(m, r);
     $('mailBtn').setAttribute('href', href);
     $('gmailBtn').setAttribute('href', gmailHref(m, r));
+    $('paperText').textContent = paperText(m, r);
+    $('copyHint').textContent = '';
     $('sentHint').textContent = 'الورقة بتتبعت من إيميلك انت. لو الزرار مش فاتح الإيميل، انسخ الإجابات من هنا وابعتهم للمستر.';
     show('s-result');
   }
