@@ -124,6 +124,11 @@ textarea{min-height:74px;resize:vertical;line-height:1.55}
 .tbl th{font-size:12.5px;color:var(--muted);font-weight:700}
 .tbl td.n{font-weight:700;color:var(--accent-dark);direction:ltr;text-align:left}
 .notice{background:var(--accent-soft);border-radius:11px;padding:12px 14px;font-size:13.5px;color:var(--accent-dark);margin-top:12px}
+.paperbox{background:#f7faf9;border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;margin:16px 0 12px}
+.paperhead{font-weight:800;font-size:14px;margin-bottom:6px}
+.paper{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 11px;margin:0 0 8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;direction:ltr;text-align:left;color:#16232a}
 .foot{text-align:center;color:#9aa8ac;font-size:11.5px;padding:18px 0 6px}
 .modal{position:fixed;inset:0;background:rgba(16,32,36,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
 .modal.on{display:flex}
@@ -723,12 +728,19 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
         (filled === 0 ? ' الإجابات المكتوبة فاضية كلها، ومش هتوصل للمستر كده.' : ' الإجابات الفاضية مش هتوصل للمستر.') +
         ' ارجع للنماذج وافتح النموذج تاني لو محتاج تكمل — بس خلي بالك إن الورقة بتتسجل مرة واحدة.</div>';
     }
-    html += '<div class="sendline">الورقة مش بتوصل للمستر غير لما تضغط زر الإرسال. مفيش إرسال تلقائي.</div>' +
+    html += '<div class="paperbox">' +
+      '<div class="paperhead">نص الورقة اللي هتتبعت</div>' +
+      '<pre class="paper" dir="ltr" id="paperPre">' + esc(txt) + '</pre>' +
+      '<div class="hint" style="margin:0 0 8px">لو الإيميل قص الورقة، انسخها من هنا وابعتها.</div>' +
+      '<button class="btn wide ghost" id="copyBtn" type="button">نسخ الورقة</button>' +
+      '<div class="hint" id="copyNote"></div>' +
+      '</div>' +
+      '<div class="sendline">الورقة مش بتوصل للمستر غير لما تضغط زر الإرسال. مفيش إرسال تلقائي.</div>' +
       '<div style="margin:0 0 2px"><a class="btn wide" id="gmailBtn" rel="noopener" style="padding:16px 14px;font-size:17px;line-height:1.35" href="' + gmailHref(m, r) + '">' +
       'ابعت ورقتك على الإيميل<div style="font-size:11.5px;font-weight:600;opacity:.9;margin-top:3px">دي الطريقة اللي الورقة بتوصل بيها للتصحيح</div></a></div>' +
       '<div class="hint" style="text-align:center;margin-top:10px">' +
       '<a id="mailBtn" href="' + mailHref(m, r) + '" style="color:#0f6b52;font-weight:700">أو ببرنامج الإيميل على الموبايل</a>' +
-      ' &nbsp;·&nbsp; <a href="#" id="copyBtn" style="color:#0f6b52;font-weight:700">نسخ الورقة</a></div>' +
+      '</div>' +
       '<div class="hint" id="copyNote"></div>';
     box.innerHTML = html;
 
