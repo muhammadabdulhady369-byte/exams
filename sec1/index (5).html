@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبارات إنجليزي — الصف الأول الثانوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16232a; --muted:#6a7a80; --line:#e2e8e8; --bg:#f4f7f6; --card:#ffffff;
+  --accent:#0f6b5c; --accent-dark:#0b5347; --accent-soft:#e6f2ef;
+  --ok:#1f7a4d; --ok-soft:#e7f5ec; --bad:#b93b2f; --bad-soft:#fdecea;
+  --gold:#a8823c; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
+}
+.en{font-family:"Segoe UI",Arial,Helvetica,sans-serif; direction:ltr; text-align:left; line-height:1.65}
+.ar{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif; direction:rtl; text-align:right; line-height:1.9; font-size:16.5px}
+.wrap{max-width:800px;margin:0 auto;padding:0 14px 132px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,247,246,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:800px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:15px;letter-spacing:.2px;color:var(--accent-dark)}
+.brand span{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+.pill{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill.dark{background:var(--accent);color:#fff}
+.screen{display:none;padding-top:18px}
+.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px}
+h1{font-size:22px;line-height:1.45;margin:6px 0 4px}
+h2{font-size:17px;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+label.field{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--accent-dark)}
+input[type=text],textarea,select{
+  width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;
+  font-size:16px;font-family:inherit;background:#fff;color:var(--ink);outline:none;
+}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:70px;resize:vertical;line-height:1.55}
+.en input[type=text],.en textarea{font-family:"Segoe UI",Arial,sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:active{background:var(--accent-dark)}
+.btn.wide{width:100%}
+.btn.ghost{background:#fff;color:var(--accent-dark);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+.err{color:var(--bad);font-size:13.5px;margin-top:8px;min-height:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.model{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 12px;text-align:right;cursor:pointer;font-family:inherit;position:relative;transition:.15s}
+.model:hover{border-color:var(--accent)}
+.model .num{font-size:19px;font-weight:800;color:var(--accent);display:block;letter-spacing:.5px}
+.model .nm{font-size:13.5px;font-weight:600;color:var(--ink);display:block;margin-top:2px}
+.model .st{font-size:11.5px;color:var(--muted);display:block;margin-top:6px}
+.model.done{border-color:#bfe0cf;background:#fbfefc}
+.model.done .st{color:var(--ok);font-weight:700}
+.model.locked{background:#f7f9f9;cursor:default;opacity:.72}
+.model.locked .num{color:#b3c0c2}
+.lock{position:absolute;top:12px;left:12px;font-size:15px;opacity:.55}
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.sec-head h3{margin:0;font-size:15px;color:var(--accent-dark);line-height:1.5}
+.sec-head .m{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--accent-dark);background:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.sec-body{padding:12px 14px}
+.q{padding:10px 0;border-bottom:1px dashed var(--line)}
+.q:last-child{border-bottom:0}
+.q-head{display:flex;gap:9px;align-items:flex-start}
+.qn{flex:0 0 24px;height:24px;border-radius:8px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.q-txt{flex:1;font-size:15px}
+.opts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-size:14.5px;background:#fff}
+.opt:hover{border-color:#bfd8d3}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt .lt{flex:0 0 20px;height:20px;border-radius:6px;background:#eef3f2;color:var(--accent-dark);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.opt.sel .lt{background:var(--accent);color:#fff}
+.passage{background:#fbfdfd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.passage u{text-decoration-color:var(--accent);text-underline-offset:3px;font-weight:600}
+.chap{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.bar{position:fixed;inset-inline:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px;z-index:30}
+.bar .inner{max-width:800px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .cnt{font-size:13px;color:var(--muted);white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(12,28,26,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:40}
+.modal.on{display:flex}
+.modal .box2{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%}
+.score{text-align:center;padding:10px 0 4px}
+.score .big{font-size:40px;font-weight:800;color:var(--accent);line-height:1.1}
+.score .big small{font-size:18px;color:var(--muted);font-weight:600}
+.score .cap{font-size:13px;color:var(--muted);margin-top:4px}
+.notice{background:#fff9ea;border:1px solid #f0e0b8;border-radius:11px;padding:11px 12px;font-size:13.5px;margin:12px 0}
+.notice.stop{background:#fdf3f1;border-color:#f0cdc6;color:#8c2f24}
+.paper{background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 8px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;direction:ltr;text-align:left;color:#16232a}
+.pick{position:relative}
+.pick-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:right}
+.pick-btn.open,.pick-btn:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
+.pick-btn .caret{color:var(--muted);font-size:12px}
+.pick-btn.empty #groupBtnTxt{color:#9aa8a8}
+.pick-list{position:absolute;inset-inline:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(16,40,36,.14);margin:0;padding:6px;list-style:none;display:none;z-index:15}
+.pick-list.open{display:block}
+.pick-list li{padding:11px 12px;border-radius:9px;cursor:pointer;font-size:15px}
+.pick-list li:hover,.pick-list li.sel{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
+.ccnt{font-size:11.5px;color:var(--muted);margin-top:5px;text-align:left;direction:ltr}
+.ccnt.near{color:#8a5f0f}
+.ccnt.over{color:var(--bad);font-weight:700}
+.sizerow{display:flex;align-items:center;gap:10px}
+.sizebar{flex:1;height:6px;background:#e8eeee;border-radius:99px;overflow:hidden}
+.sizebar-fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+.sizebar-fill.near{background:#c58a1f}
+.sizebar-fill.over{background:var(--bad)}
+.sz{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.sz.near{color:#8a5f0f}
+.sz.over{color:var(--bad);font-weight:700}
+.warn{background:#fdf3f1;border:1px solid #f0cdc6;border-radius:11px;padding:11px 12px;font-size:13.5px;color:#8c2f24}
+.two-note{font-size:12px;color:var(--muted);margin-top:6px}
+.sec-body.paused .opt{pointer-events:none;opacity:.55}
+.sec-body.paused textarea{pointer-events:none;opacity:.55}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="inner">
+  <div class="brand">The Infinity Series<span>إعداد أ. محمد عبد الهادي</span></div>
+  <div class="spacer"></div>
+  <div class="pill">أولى ثانوي · ترم أول</div>
+</div></div>
+
+<div class="wrap">
+
+  <section id="s-name" class="screen">
+    <div class="card">
+      <h1>امتحانات إنجليزي تفاعلية</h1>
+      <p class="lead">الصف الأول الثانوي · الترم الأول · ٥ نماذج على مواصفات الورقة الامتحانية.<br>
+      اكتب اسمك الثلاثي واختار مجموعتك من القايمة.</p>
+      <label class="field" for="nameInput">الاسم الثلاثي</label>
+      <input id="nameInput" type="text" autocomplete="off" placeholder="مثال: أحمد محمد علي السيد">
+      <div style="height:12px"></div>
+      <label class="field">المجموعة</label>
+      <div class="pick" id="groupPick">
+        <button type="button" class="pick-btn empty" id="groupBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="groupBtnTxt">اختار مجموعتك</span><span class="caret">▾</span>
+        </button>
+        <ul class="pick-list" id="groupList" role="listbox"></ul>
+      </div>
+      <div class="err" id="nameErr"></div>
+      <button class="btn wide" id="nameBtn">ابدأ</button>
+      <div class="warn" style="margin-top:14px">⚠️ الورقة مش بتتحفظ لوحدها. مفيش حفظ تلقائي: لو قفلت الصفحة قبل ما تضغط «إرسال» الإجابات بتضيع.</div>
+      <p class="hint">النماذج بتفتح بالترتيب، نموذج ورا نموذج. الاختياري بيتحسب فورًا، والمكتوب بيتصحح ويوصلك على الإيميل.</p>
+    </div>
+  </section>
+
+  <section id="s-models" class="screen">
+    <div class="card">
+      <h2 id="greet">أهلًا</h2>
+      <p class="lead" id="greetSub">مجموعة</p>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div class="pill dark" id="modelsCount">خلصت ٠ من ٥</div>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="changeName" style="padding:7px 12px;font-size:13px">تغيير الاسم</button>
+      </div>
+      <div class="grid" id="modelsGrid"></div>
+      <p class="hint" id="lockNote"></p>
+    </div>
+  </section>
+
+  <section id="s-exam" class="screen">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <button class="btn ghost" id="backModels" style="padding:7px 12px;font-size:13px">→ النماذج</button>
+      <div class="spacer"></div>
+      <div class="pill" id="answered">أجبت ٠</div>
+    </div>
+    <div class="card" style="padding:14px 16px">
+      <h2 id="examTitle" style="margin:0">نموذج</h2>
+      <p class="lead" id="examSub" style="margin:4px 0 0"></p>
+    </div>
+    <div id="examBody"></div>
+  </section>
+
+  <section id="s-result" class="screen">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <button class="btn ghost" id="backModels2" style="padding:7px 12px;font-size:13px">→ النماذج</button>
+      <div class="spacer"></div>
+      <div class="pill" id="resultPill">النتيجة</div>
+    </div>
+    <div class="card" id="resultCard"></div>
+    <div class="card">
+      <h2>ابعت ورقتك للمستر</h2>
+      <p class="lead">اضغط الزرار، وبعدها اضغط <b>Send</b> في برنامج الإيميل عندك. لو مقفشتش الإيميل، الورقة مش بتوصل.</p>
+      <a class="btn wide" id="mailBtn" href="#">ابعت ورقتك على الإيميل</a>
+      <a class="btn wide ghost" id="gmailBtn" href="#" style="margin-top:8px">فتح Gmail وإرسال</a>
+      <p class="hint" id="sentHint"></p>
+    </div>
+    <div class="card" id="paperCard">
+      <h2>نص الورقة اللي هتتبعت</h2>
+      <p class="lead">لو الإيميل قص الورقة، انسخها من هنا وابعتها.</p>
+      <pre class="paper" id="paperText" dir="ltr"></pre>
+      <button class="btn wide ghost" id="copyPaper" type="button">نسخ الورقة</button>
+      <p class="hint" id="copyHint"></p>
+    </div>
+  </section>
+</div>
+
+<div class="bar" id="examBar" style="display:none"><div class="inner" style="flex-direction:column;align-items:stretch;gap:7px">
+  <div class="sizerow">
+    <div class="sizebar"><div class="sizebar-fill" id="sizeBar"></div></div>
+    <span class="sz" id="paperSize">حجم الورقة ٠٪</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="cnt" id="submitCount">٠</div>
+    <button class="btn" id="submitBtn" style="flex:1">إرسال الورقة</button>
+  </div>
+</div></div>
+
+<div class="modal" id="modalStale"><div class="box2">
+  <h2 style="margin-top:0">الصفحة قديمة</h2>
+  <p style="font-size:14.5px">فيه نسخة أحدث من الصفحة. اعمل تحديث الأول عشان ورقتك تتبعت كاملة ومفيش إجابة تتقص.</p>
+  <button class="btn wide" id="staleReload" style="margin-top:14px">تحديث الصفحة</button>
+</div></div>
+<div class="modal" id="modalLong"><div class="box2">
+  <h2 style="margin-top:0">الورقة طويلة</h2>
+  <p id="longText" style="font-size:14.5px"></p>
+  <p class="hint">الورقة كلها لازم تدخل في رسالة واحدة. اختصر البنود اللي فوق وابعت تاني.</p>
+  <button class="btn wide" id="longBack" style="margin-top:14px">رجّعني أكتب</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="box2">
+  <h2 style="margin-top:0">تأكيد الإرسال</h2>
+  <p id="modalText" style="font-size:14.5px"></p>
+  <div style="display:flex;gap:10px;margin-top:16px">
+    <button class="btn ghost" id="confirmNo" style="flex:1">لسه</button>
+    <button class="btn" id="confirmYes" style="flex:1">أيوه، سلّم</button>
+  </div>
+</div></div>
+
+<script src="data.js?v=1"></script>
+<script>
+(function () {
+  var MODELS = window.__S1_MODELS__ || [];
+  var GROUPS = window.__S1_GROUPS__ || [];
+  var CAP = 300;        /* أقصى عدد حروف لأي إجابة قصيرة */
+  var CAP_ESSAY = 600;  /* موضوع التعبير */
+  var LIMIT = 9000;     /* أقصى طول للينك الإرسال */
+  var MAIL = '8uqq05@mail.instinct.com';
+  var SUBJ = 'S1-EXAM';
+  var BUILD = '2027-01-02-1200';
+  var LET4 = ['a', 'b', 'c', 'd'];
+  var LET5 = ['a', 'b', 'c', 'd', 'e'];
+  var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  var CODE = { two:'A', mcq:'B', passage:'C', transAr:'D', transEn:'E', story:'F', rewrite:'G', writing:'H' };
+
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function arNum(n) {
+    var s = (Math.round(n * 100) / 100).toString();
+    return ar(s).replace('.', '٫');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, txt) { var d = document.createElement(t); if (c) d.className = c; if (txt != null) d.textContent = txt; return d; }
+
+  var S = { name: '', klass: '', model: null, ans: {}, completed: [], results: {} };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  function key() { return 's1o.' + (S.name || '') + '|' + (S.klass || ''); }
+  function save() { store.set(key(), JSON.stringify({ completed: S.completed, results: S.results })); }
+  function load() {
+    try {
+      var raw = store.get(key());
+      if (raw) { var o = JSON.parse(raw); S.completed = o.completed || []; S.results = o.results || {}; }
+      else { S.completed = []; S.results = {}; }
+    } catch (e) { S.completed = []; S.results = {}; }
+  }
+  function show(id) {
+    ['s-name', 's-models', 's-exam', 's-result'].forEach(function (s) { $(s).classList.remove('on'); });
+    $(id).classList.add('on');
+    $('examBar').style.display = (id === 's-exam') ? 'block' : 'none';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- totals ---------- */
+  function activeSecs(m) { return (m.secs || []).filter(function (s) { return !s.paused; }); }
+  function autoTotal(m) {
+    var t = 0;
+    activeSecs(m).forEach(function (s) { if (s.t === 'two' || s.t === 'mcq' || s.t === 'passage') t += s.marks; });
+    return t;
+  }
+  function writtenTotal(m) {
+    var t = 0;
+    activeSecs(m).forEach(function (s) { if (!(s.t === 'two' || s.t === 'mcq' || s.t === 'passage')) t += s.marks; });
+    return t;
+  }
+  function total(m) { return autoTotal(m) + writtenTotal(m); }
+  function qCount(m) {
+    var n = 0;
+    activeSecs(m).forEach(function (s) { n += s.items.length; });
+    return n;
+  }
+
+  /* ---------- gate ---------- */
+  function copyPaper() {
+    var t = $('paperText').textContent || '';
+    var ok = function () { $('copyHint').textContent = 'اتنسخت ✓ الصقها في رسالة إيميل للمستر.'; };
+    var fallback = function () {
+      var rng = document.createRange(); rng.selectNodeContents($('paperText'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rng);
+      try { document.execCommand('copy'); ok(); }
+      catch (e) { $('copyHint').textContent = 'مش قادر أنسخ لوحده — اضغط مطولاً على النص وانسخه.'; }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, fallback); }
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  function boot() {
+    var n = store.get('s1o.name') || '', c = store.get('s1o.class') || '';
+    var gl = $('groupList');
+    GROUPS.forEach(function (g) {
+      var li = el('li', '', g);
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.addEventListener('click', function (ev) { ev.stopPropagation(); setGroup(g); });
+      gl.appendChild(li);
+    });
+    $('groupBtn').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      gl.classList.toggle('open');
+      $('groupBtn').classList.toggle('open', gl.classList.contains('open'));
+      $('groupBtn').setAttribute('aria-expanded', gl.classList.contains('open') ? 'true' : 'false');
+    });
+    document.addEventListener('click', function () {
+      gl.classList.remove('open');
+      $('groupBtn').classList.remove('open');
+      $('groupBtn').setAttribute('aria-expanded', 'false');
+    });
+    $('nameInput').value = n;
+    if (c && GROUPS.indexOf(c) !== -1) setGroup(c);
+    $('nameBtn').addEventListener('click', submitName);
+    $('nameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitName(); });
+    $('changeName').addEventListener('click', function () { show('s-name'); });
+    $('backModels').addEventListener('click', function () { renderModels(); show('s-models'); });
+    $('backModels2').addEventListener('click', function () { renderModels(); show('s-models'); });
+    $('confirmNo').addEventListener('click', function () { $('modal').classList.remove('on'); });
+    $('longBack').addEventListener('click', function () { $('modalLong').classList.remove('on'); });
+    $('confirmYes').addEventListener('click', function () { $('modal').classList.remove('on'); doSubmit(); });
+    $('copyPaper').addEventListener('click', copyPaper);
+    $('staleReload').addEventListener('click', function () { location.href = location.pathname + '?r=' + Date.now(); });
+    $('submitBtn').addEventListener('click', askSubmit);
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }); } catch (e) {}
+    }
+    autoUpdate();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkBuild(function (stale) { if (stale) showStale(); });
+    });
+    if (n && S.klass) { S.name = n; load(); renderModels(); show('s-models'); }
+    else show('s-name');
+  }
+  function setGroup(g) {
+    S.klass = g;
+    $('groupBtnTxt').textContent = g;
+    $('groupBtn').classList.remove('empty');
+    Array.prototype.forEach.call($('groupList').children, function (li) {
+      var on = li.textContent === g;
+      li.classList.toggle('sel', on);
+      li.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('groupList').classList.remove('open');
+    $('groupBtn').classList.remove('open');
+    $('groupBtn').setAttribute('aria-expanded', 'false');
+    $('nameErr').textContent = '';
+  }
+  function submitName() {
+    var n = ($('nameInput').value || '').trim().replace(/\s+/g, ' ');
+    if (n.replace(/[^\u0600-\u06FFa-zA-Z]/g, '').length < 3) { $('nameErr').textContent = 'اكتب اسمك كامل (٣ حروف على الأقل).'; return; }
+    if (!S.klass || GROUPS.indexOf(S.klass) === -1) { $('nameErr').textContent = 'اختار مجموعتك من القايمة.'; return; }
+    $('nameErr').textContent = '';
+    S.name = n;
+    store.set('s1o.name', n); store.set('s1o.class', S.klass);
+    load(); renderModels(); show('s-models');
+  }
+
+  /* ---------- models ---------- */
+  function modelName(id) { return 'نموذج ' + ar(id); }
+  function nextOpen() { var n = 1; while (S.completed.indexOf(n) !== -1) n++; return n; }
+  function renderModels() {
+    var open = nextOpen();
+    $('greet').textContent = 'أهلًا، ' + S.name;
+    $('greetSub').textContent = 'مجموعة: ' + S.klass;
+    $('modelsCount').textContent = 'خلصت ' + ar(S.completed.length) + ' من ' + ar(MODELS.length);
+    var g = $('modelsGrid');
+    g.innerHTML = '';
+    MODELS.forEach(function (m) {
+      var done = S.completed.indexOf(m.id) !== -1;
+      var unlocked = m.id <= open;
+      var st = done ? 'شوف درجتك' : (unlocked ? 'ابدأ الامتحان' : 'مقفول');
+      var b = el('button', 'model' + (done ? ' done' : '') + (unlocked || done ? '' : ' locked'));
+      b.innerHTML = '<span class="num">' + (m.id < 10 ? '0' + m.id : m.id) + '</span>' +
+        '<span class="nm">' + modelName(m.id) + '</span>' +
+        '<span class="st">' + st + ' · ' + ar(total(m)) + ' درجة</span>' +
+        (unlocked || done ? '' : '<span class="lock">🔒</span>');
+      if (done) b.addEventListener('click', function () { openResult(m.id); });
+      else if (unlocked) b.addEventListener('click', function () { startModel(m.id); });
+      else b.addEventListener('click', function () { $('lockNote').textContent = 'النموذج ده مقفول — خلّص اللي قبله الأول.'; });
+      g.appendChild(b);
+    });
+    var note = $('lockNote');
+    if (open > MODELS.length) note.textContent = 'خلصت كل النماذج. 👏';
+    else if (open === 1) note.textContent = 'النموذج الأول مفتوح. كل نموذج بيفتح بعد ما تخلّص اللي قبله.';
+    else note.textContent = 'النموذج ' + ar(open) + ' مفتوح دلوقتي.';
+  }
+
+  /* ---------- exam ---------- */
+  function startModel(id) {
+    var m = MODELS.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    S.model = m; S.ans = {};
+    $('examTitle').textContent = modelName(id);
+    $('examSub').textContent = ar(total(m)) + ' درجة · الاختياري (' + ar(autoTotal(m)) + ') بيتحسب فورًا، والمكتوب (' + ar(writtenTotal(m)) + ') بيتصحح عند المستر';
+    renderExam();
+    show('s-exam');
+  }
+  function setAns(k, v) { S.ans[k] = v; updateCount(); }
+  function answeredCount() {
+    var n = 0;
+    Object.keys(S.ans).forEach(function (k) { if (String(S.ans[k] || '').trim() !== '') n++; });
+    return n;
+  }
+  function updateCount() {
+    var n = answeredCount(), t = S.model ? qCount(S.model) : 0;
+    $('answered').textContent = 'أجبت ' + ar(n) + ' من ' + ar(t);
+    $('submitCount').textContent = ar(n) + ' / ' + ar(t);
+    updateSize();
+  }
+  var QN = 0;
+  function qHead(text, isAr) {
+    QN++;
+    var d = el('div', 'q-head');
+    d.appendChild(el('div', 'qn', String(QN)));
+    var t = el('div', 'q-txt' + (isAr ? ' ar' : ' en'));
+    t.innerHTML = esc(text).replace(/\.{4,}/g, '..........');
+    d.appendChild(t);
+    return d;
+  }
+  function optsBlock(item, key, letters, multi) {
+    var wrap = el('div');
+    var ul = el('ul', 'opts');
+    var cur = String(S.ans[key] || '');
+    item.o.forEach(function (opt, i) {
+      var lt = letters[i];
+      var on = cur.indexOf(lt) !== -1;
+      var li = el('li', 'opt' + (on ? ' sel' : ''));
+      li.innerHTML = '<span class="lt">' + lt + '</span><span class="en" style="flex:1">' + esc(opt) + '</span>';
+      li.addEventListener('click', function () {
+        if (multi) {
+          var picked = String(S.ans[key] || '').split('').filter(Boolean);
+          var at = picked.indexOf(lt);
+          if (at !== -1) picked.splice(at, 1);
+          else { if (picked.length >= 2) picked.shift(); picked.push(lt); }
+          picked.sort();
+          setAns(key, picked.join(''));
+          Array.prototype.forEach.call(ul.children, function (c, j) {
+            c.classList.toggle('sel', picked.indexOf(letters[j]) !== -1);
+          });
+        } else {
+          Array.prototype.forEach.call(ul.children, function (c) { c.classList.remove('sel'); });
+          li.classList.add('sel');
+          setAns(key, lt);
+        }
+      });
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+    if (multi) wrap.appendChild(el('div', 'two-note', 'اختار إجابتين بس — لو اخترت تالتة، أول واحدة بتتشال.'));
+    return wrap;
+  }
+  function textBlock(item, key, cap, isAr, ph) {
+    var wrap = el('div');
+    wrap.appendChild(qHead(item.q, isAr));
+    var ta = el('textarea');
+    ta.setAttribute('rows', cap > 300 ? '6' : '3');
+    ta.setAttribute('placeholder', ph || (isAr ? 'اكتب الترجمة بالإنجليزي' : 'اكتب إجابتك بالإنجليزي'));
+    ta.setAttribute('dir', 'ltr');
+    ta.value = S.ans[key] || '';
+    var cnt = el('div', 'ccnt');
+    ta.addEventListener('input', function () { setAns(key, ta.value); paintCounter(ta.value, cnt, cap); });
+    wrap.appendChild(ta);
+    wrap.appendChild(cnt);
+    paintCounter(ta.value, cnt, cap);
+    return wrap;
+  }
+  function paintCounter(v, node, cap) {
+    var n = String(v || '').length;
+    node.textContent = ar(n) + ' / ' + ar(cap);
+    node.className = 'ccnt' + (n > cap ? ' over' : (n > cap * 0.9 ? ' near' : ''));
+  }
+  function secCard(sec) {
+    var s = el('div', 'sec');
+    var h = el('div', 'sec-head');
+    h.appendChild(el('h3', '', sec.title));
+    h.appendChild(el('span', 'm', sec.paused ? 'موقوف' : ar(sec.marks) + ' درجات'));
+    s.appendChild(h);
+    var b = el('div', 'sec-body' + (sec.paused ? ' paused' : ''));
+    if (sec.notice) b.appendChild(el('div', 'notice stop', sec.notice));
+    if (sec.text) {
+      var p = el('div', 'passage en');
+      p.innerHTML = esc(sec.text).replace(/&lt;u&gt;/g, '<u>').replace(/&lt;\/u&gt;/g, '</u>');
+      b.appendChild(p);
+    }
+    var letter = CODE[sec.t] || 'X';
+    sec.items.forEach(function (item, i) {
+      var k = letter + (i + 1);
+      if (sec.t === 'two') {
+        var w = el('div', 'q');
+        w.appendChild(qHead(item.q));
+        w.appendChild(optsBlock(item, k, LET5, true));
+        b.appendChild(w);
+      } else if (sec.t === 'mcq' || sec.t === 'passage') {
+        var w2 = el('div', 'q');
+        w2.appendChild(qHead(item.q));
+        w2.appendChild(optsBlock(item, k, LET4, false));
+        b.appendChild(w2);
+      } else {
+        var w3 = el('div', 'q');
+        w3.appendChild(textBlock(item, k, sec.t === 'writing' ? CAP_ESSAY : CAP, sec.t === 'transEn'));
+        b.appendChild(w3);
+      }
+    });
+    s.appendChild(b);
+    return s;
+  }
+  function renderExam() {
+    QN = 0;
+    var m = S.model, root = $('examBody');
+    root.innerHTML = '';
+    m.secs.forEach(function (sec) { root.appendChild(secCard(sec)); });
+    updateCount();
+  }
+
+  /* ---------- marking (MCQ only) ---------- */
+  function itemOk(item, v) {
+    v = String(v || '').toLowerCase();
+    if (!v) return false;
+    if (Object.prototype.toString.call(item.a) === '[object Array]') {
+      var want = item.a.slice().sort().join('');
+      return v === want;
+    }
+    if (v === item.a) return true;
+    if (item.also && item.also.indexOf(v) !== -1) return true;
+    return false;
+  }
+  function scoreMcq(m, ans) {
+    var s = 0;
+    activeSecs(m).forEach(function (sec) {
+      if (!(sec.t === 'two' || sec.t === 'mcq' || sec.t === 'passage')) return;
+      var letter = CODE[sec.t];
+      var per = sec.marks / sec.items.length;
+      sec.items.forEach(function (item, i) {
+        if (itemOk(item, ans[letter + (i + 1)])) s += per;
+      });
+    });
+    return Math.round(s * 100) / 100;
+  }
+  function askSubmit() {
+    if (S.stale) { showStale(); return; }
+    checkBuild(function (stale) {
+      if (stale) { showStale(); return; }
+      var over = overItems(S.model, S.ans);
+      if (over.length) { showTooLong(over); return; }
+      var n = answeredCount();
+      $('modalText').textContent = 'أجبت عن ' + ar(n) + ' من ' + ar(qCount(S.model)) + ' سؤال. بعد الإرسال هتشوف درجة الاختياري، وبعدها تبعت ورقتك للمستر بالإيميل. تسلّم؟';
+      $('modal').classList.add('on');
+    });
+  }
+
+  /* ---------- حماية من النسخة القديمة ---------- */
+  function showStale() { $('modalStale').classList.add('on'); }
+
+  function checkBuild(cb) {
+    var done = false;
+    var finish = function (stale) { if (done) return; done = true; cb(stale); };
+    var timer = setTimeout(function () { finish(false); }, 2500);
+    try {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(timer);
+          if (j && j.v && j.v !== BUILD) { S.stale = true; finish(true); }
+          else { S.stale = false; finish(false); }
+        })
+        .catch(function () { clearTimeout(timer); finish(false); });
+    } catch (e) { clearTimeout(timer); finish(false); }
+  }
+
+  function autoUpdate() {
+    var ss = null;
+    try { ss = window.sessionStorage; } catch (e) {}
+    checkBuild(function (stale) {
+      if (!stale) { try { if (ss) ss.removeItem('s1o.reloaded'); } catch (e) {} return; }
+      var tried = false;
+      try { tried = !!(ss && ss.getItem('s1o.reloaded')); } catch (e) {}
+      if (!tried) {
+        try { if (ss) ss.setItem('s1o.reloaded', '1'); } catch (e) {}
+        location.href = location.pathname + '?r=' + Date.now();
+      } else { showStale(); }
+    });
+  }
+
+  function doSubmit() {
+    var m = S.model;
+    var mcq = scoreMcq(m, S.ans);
+    S.results[m.id] = { mcq: mcq, ans: JSON.parse(JSON.stringify(S.ans)), at: new Date().toISOString() };
+    if (S.completed.indexOf(m.id) === -1) S.completed.push(m.id);
+    S.completed.sort(function (a, b) { return a - b; });
+    save(); openResult(m.id); renderModels();
+  }
+
+  /* ---------- result ---------- */
+  function paperItems(m, A) {
+    A = A || {};
+    var out = [];
+    m.secs.forEach(function (sec) {
+      if (sec.paused) return;
+      var letter = CODE[sec.t];
+      sec.items.forEach(function (item, i) {
+        out.push({ code: letter + (i + 1), label: sec.title + ' ' + ar(i + 1), a: A[letter + (i + 1)] });
+      });
+    });
+    return out;
+  }
+  function paperText(m, r) {
+    var A = (r && r.ans) || {};
+    var L = [];
+    L.push('n:' + S.name);
+    L.push('g:' + S.klass);
+    L.push('m:' + m.id + ' q:' + (r ? r.mcq : 0) + '/' + autoTotal(m) + ' t:' + total(m));
+    L.push('v:' + BUILD);
+    paperItems(m, A).forEach(function (it) {
+      L.push(it.code + ':' + String(it.a == null ? '' : it.a).replace(/\s+/g, ' ').trim());
+    });
+    return L.join('\n');
+  }
+  function subjectLine(m, r) { return SUBJ + ' M' + m.id + ' ' + r.mcq + '/' + autoTotal(m); }
+  function mailHref(m, r) {
+    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subjectLine(m, r)) +
+      '&body=' + encodeURIComponent(paperText(m, r));
+  }
+  function gmailHref(m, r) {
+    return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(MAIL) +
+      '&su=' + encodeURIComponent(subjectLine(m, r)) + '&body=' + encodeURIComponent(paperText(m, r));
+  }
+  function paperLen(m, ans) {
+    var r = { mcq: scoreMcq(m, ans), ans: ans };
+    return Math.max(mailHref(m, r).length, gmailHref(m, r).length);
+  }
+  function updateSize() {
+    var m = S.model, node = $('paperSize'), bar = $('sizeBar');
+    if (!m || !node) return;
+    var pct = Math.round(paperLen(m, S.ans) * 100 / LIMIT);
+    node.textContent = 'حجم الورقة ' + ar(pct) + '٪';
+    node.className = 'sz' + (pct >= 100 ? ' over' : (pct >= 80 ? ' near' : ''));
+    if (bar) {
+      bar.style.width = Math.min(100, pct) + '%';
+      bar.className = 'sizebar-fill' + (pct >= 100 ? ' over' : (pct >= 80 ? ' near' : ''));
+    }
+  }
+  function overItems(m, ans) {
+    var items = paperItems(m, ans);
+    var over = items.filter(function (it) {
+      var lim = (it.code.charAt(0) === 'H') ? CAP_ESSAY : CAP;
+      return String(it.a == null ? '' : it.a).length > lim;
+    });
+    if (over.length) return over;
+    var totalLen = paperLen(m, ans);
+    if (totalLen <= LIMIT) return [];
+    var excess = totalLen - LIMIT;
+    var sorted = items.slice().sort(function (a, b) {
+      return String(b.a || '').length - String(a.a || '').length;
+    });
+    var out = [], got = 0;
+    for (var i = 0; i < sorted.length && got < excess; i++) {
+      var n = String(sorted[i].a || '').length;
+      if (!n) continue;
+      out.push(sorted[i]);
+      got += n;
+    }
+    return out.length ? out : sorted.slice(0, 3);
+  }
+  function showTooLong(items) {
+    var names = items.map(function (it) { return it.label; }).join('، ');
+    $('longText').textContent = 'الورقة طويلة — اختصر الإجابات دي: ' + names;
+    $('modalLong').classList.add('on');
+  }
+  function openResult(id) {
+    var m = MODELS.filter(function (x) { return x.id === id; })[0];
+    var r = S.results[id];
+    if (!m || !r) return;
+    $('resultPill').textContent = modelName(id);
+    var html = '<div class="score"><div class="big">' + arNum(r.mcq) + ' <small>/ ' + ar(autoTotal(m)) + '</small></div>' +
+      '<div class="cap">' + modelName(id) + ' · درجة الاختياري · المكتوب (' + ar(writtenTotal(m)) + ' درجة) بيتصحح عند المستر</div></div>' +
+      '<div class="notice">ابعت ورقتك للمستر من الزرار اللي تحت، عشان يصحح الـ ' + ar(writtenTotal(m)) + ' درجة المكتوبة ويبعتلك الدرجة النهائية من ' + ar(total(m)) + '.</div>';
+    $('resultCard').innerHTML = html;
+    var rr = { mcq: r.mcq, ans: r.ans };
+    $('mailBtn').setAttribute('href', mailHref(m, rr));
+    $('gmailBtn').setAttribute('href', gmailHref(m, rr));
+    $('paperText').textContent = paperText(m, rr);
+    $('sentHint').textContent = '';
+    show('s-result');
+  }
+
+  window.__S1_TEST__ = { scoreMcq: scoreMcq, paperText: paperText, MODELS: MODELS, setAns: function (k, v) { S.ans[k] = v; } };
+  boot();
+})();
+</script>
+</body>
+</html>
