@@ -646,7 +646,7 @@ window.__GROUPS__ = ["الأحد الساعة 2:00", "الأحد الساعة 4:
     lines.push('n:' + S.name);
     lines.push('g:' + S.klass);
     lines.push('m:' + m.id + ' q:' + (r.mcq == null ? 'na' : r.mcq + '/9'));
-    L.push('v:' + BUILD);
+    lines.push('v:' + BUILD);
     if (r.mcq == null) {
       var ch = [];
       for (var i = 0; i < 5; i++) ch.push((i + 1) + (A['s1_' + i] || '-'));
